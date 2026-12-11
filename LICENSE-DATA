@@ -52,14 +52,14 @@ KAPSAM DIŞI:
 
   Türkiye Mülki İdare Veri Seti (2026). Grafik tabanlı deterministik
   soru-cevap veri seti, v0.1.0.
-  https://github.com/turkiye-mulki-idare-dataset
+  https://github.com/umutkus15/turkiye-mulki-idare-dataset
 
   BibTeX:
   @dataset{turkiye_mulki_idare_2026,
     title = {Türkiye Mülki İdare Veri Seti},
     year  = {2026},
     note  = {Grafik tabanlı deterministik QA; 6574 kayıt},
-    url   = {https://github.com/turkiye-mulki-idare-dataset}
+    url   = {https://github.com/umutkus15/turkiye-mulki-idare-dataset}
   }
 
 ================================================================================

@@ -2,7 +2,7 @@
 language:
   - tr
 license: cc-by-4.0
-license_name: CC-BY-4.0
+license_name: cc-by-4.0
 license_link: https://creativecommons.org/licenses/by/4.0/
 task_categories:
   - question-answering
@@ -174,7 +174,7 @@ print(ds[0]["legal_citations"])
   title  = {Türkiye Mülki İdare Veri Seti},
   year   = {2026},
   note   = {Grafik tabanlı deterministik QA; 6574 kayıt},
-  url    = {https://github.com/turkiye-mulki-idare-dataset}
+  url    = {https://github.com/umutkus15/turkiye-mulki-idare-dataset}
 }
 ```
 
