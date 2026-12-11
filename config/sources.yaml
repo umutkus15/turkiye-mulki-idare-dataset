@@ -1,0 +1,309 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# turkiye-mulki-idare-dataset — Kaynak tanımları
+# Keşif: scripts/probe_sources.py → docs/SOURCE_DISCOVERY.md
+# ─────────────────────────────────────────────────────────────────────────────
+
+project:
+  name: turkiye-mulki-idare-dataset
+  slug: turkiye-mulki-idare
+  version: "0.1.0"
+  language: tr
+  timezone: Europe/Istanbul
+
+# ── Ağ politikası (tüm isteklerde uygulanır) ─────────────────────────────────
+http:
+  user_agent: >-
+    Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36
+    (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36
+  polite_delay_seconds: 1.5      # istekler arası minimum bekleme
+  timeout_seconds: 60
+  max_retries: 3
+  backoff_factor: 2.0
+  encoding: utf-8
+  fallback_encodings: ["windows-1254", "iso-8859-9"]  # keşif: mevzuat HTML'i cp1254
+  follow_redirects: true
+  accept_language: "tr-TR,tr;q=0.9,en;q=0.8"
+  max_bytes: 25_000_000          # tek dosya üst sınırı
+
+# ── 1. Mülki idare ve belediye kaynakları (iki katmanlı açık kaynak) ────────
+# Keşif (2026-12-05): e-İçişleri SAML SSO arkasında; TÜİK ADNKS JS-SPA döndürüyor;
+# TBB sayfası 1003 belediyeyi il başlıkları altında yapılandırılmış HTML olarak veriyor.
+# 1003 = 973 ilçe + 30 büyükşehir → invariantlarla birebir doğrulandı.
+mulki_idare:
+  # Başarısız/eski birincil kaynak — tarihsel kayıt ve yeniden deneme için tutulur.
+  legacy:
+    name: e-icisleri-mulki-idari-bolumleri
+    url: https://www.e-icisleri.gov.tr/Anasayfa/MulkiIdariBolumleri.aspx
+    format: aspnet-webforms
+    status: gated
+    auth:
+      required: true
+      redirect_target: https://giris.icisleri.gov.tr/SSO/Login
+
+  sources:
+    - key: tbb-belediyeler
+      name: Türkiye Belediyeler Birliği — Büyükşehir ve İl Belediyeleri
+      url: https://www.tbb.gov.tr/tr/buyuksehir-ve-il-belediyeleri
+      format: html-list
+      role: primary
+      required: true
+      provides: [il, ilce, belediye]
+      status: ok
+      note: >
+        İl başlıkları (h1..h5) altında "<İlçe> Belediyesi" bağlantıları.
+        Büyükşehir illerinde ilçe sayısı = kayıt - 1; diğer illerde kayıt = ilçe sayısı.
+
+    - key: tuik-adnks
+      name: TÜİK ADNKS idari bölünüş
+      url: https://data.tuik.gov.tr/
+      format: js-spa
+      role: cross_check
+      required: false
+      status: blocked_js
+      note: 2026-12-05 itibarıyla 3692 baytlık JS kabuğuna yönleniyor; doğrudan veri yok.
+
+    - key: nvi
+      name: Nüfus ve Vatandaşlık İşleri Genel Müdürlüğü
+      url: https://www.nvi.gov.tr/
+      format: html
+      role: cross_check
+      required: false
+      status: no_dataset
+      note: Kurumsal sayfa erişilebilir; açık il/ilçe envanteri yayımlamıyor.
+
+    - key: csb-yerel-yonetimler
+      name: Çevre, Şehircilik ve İklim Değişikliği Bakanlığı — Yerel Yönetimler GM
+      url: https://www.csb.gov.tr/
+      format: html
+      role: cross_check
+      required: false
+      status: no_dataset
+      note: yyqm.csb.gov.tr DNS'te çözümlenmiyor; bakanlık ana sayfası erişilebilir.
+
+  # 81 ilin resmî plaka kodu eşlemesi (5442 sayılı Kanun eki liste; sabit referans).
+  il_kodlari:
+    - {kod: 1,  ad: Adana}
+    - {kod: 2,  ad: Adıyaman}
+    - {kod: 3,  ad: Afyonkarahisar}
+    - {kod: 4,  ad: Ağrı}
+    - {kod: 5,  ad: Amasya}
+    - {kod: 6,  ad: Ankara}
+    - {kod: 7,  ad: Antalya}
+    - {kod: 8,  ad: Artvin}
+    - {kod: 9,  ad: Aydın}
+    - {kod: 10, ad: Balıkesir}
+    - {kod: 11, ad: Bilecik}
+    - {kod: 12, ad: Bingöl}
+    - {kod: 13, ad: Bitlis}
+    - {kod: 14, ad: Bolu}
+    - {kod: 15, ad: Burdur}
+    - {kod: 16, ad: Bursa}
+    - {kod: 17, ad: Çanakkale}
+    - {kod: 18, ad: Çankırı}
+    - {kod: 19, ad: Çorum}
+    - {kod: 20, ad: Denizli}
+    - {kod: 21, ad: Diyarbakır}
+    - {kod: 22, ad: Edirne}
+    - {kod: 23, ad: Elazığ}
+    - {kod: 24, ad: Erzincan}
+    - {kod: 25, ad: Erzurum}
+    - {kod: 26, ad: Eskişehir}
+    - {kod: 27, ad: Gaziantep}
+    - {kod: 28, ad: Giresun}
+    - {kod: 29, ad: Gümüşhane}
+    - {kod: 30, ad: Hakkari}
+    - {kod: 31, ad: Hatay}
+    - {kod: 32, ad: Isparta}
+    - {kod: 33, ad: Mersin}
+    - {kod: 34, ad: İstanbul}
+    - {kod: 35, ad: İzmir}
+    - {kod: 36, ad: Kars}
+    - {kod: 37, ad: Kastamonu}
+    - {kod: 38, ad: Kayseri}
+    - {kod: 39, ad: Kırklareli}
+    - {kod: 40, ad: Kırşehir}
+    - {kod: 41, ad: Kocaeli}
+    - {kod: 42, ad: Konya}
+    - {kod: 43, ad: Kütahya}
+    - {kod: 44, ad: Malatya}
+    - {kod: 45, ad: Manisa}
+    - {kod: 46, ad: Kahramanmaraş}
+    - {kod: 47, ad: Mardin}
+    - {kod: 48, ad: Muğla}
+    - {kod: 49, ad: Muş}
+    - {kod: 50, ad: Nevşehir}
+    - {kod: 51, ad: Niğde}
+    - {kod: 52, ad: Ordu}
+    - {kod: 53, ad: Rize}
+    - {kod: 54, ad: Sakarya}
+    - {kod: 55, ad: Samsun}
+    - {kod: 56, ad: Siirt}
+    - {kod: 57, ad: Sinop}
+    - {kod: 58, ad: Sivas}
+    - {kod: 59, ad: Tekirdağ}
+    - {kod: 60, ad: Tokat}
+    - {kod: 61, ad: Trabzon}
+    - {kod: 62, ad: Tunceli}
+    - {kod: 63, ad: Şanlıurfa}
+    - {kod: 64, ad: Uşak}
+    - {kod: 65, ad: Van}
+    - {kod: 66, ad: Yozgat}
+    - {kod: 67, ad: Zonguldak}
+    - {kod: 68, ad: Aksaray}
+    - {kod: 69, ad: Bayburt}
+    - {kod: 70, ad: Karaman}
+    - {kod: 71, ad: Kırıkkale}
+    - {kod: 72, ad: Batman}
+    - {kod: 73, ad: Şırnak}
+    - {kod: 74, ad: Bartın}
+    - {kod: 75, ad: Ardahan}
+    - {kod: 76, ad: Iğdır}
+    - {kod: 77, ad: Yalova}
+    - {kod: 78, ad: Karabük}
+    - {kod: 79, ad: Kilis}
+    - {kod: 80, ad: Osmaniye}
+    - {kod: 81, ad: Düzce}
+
+  # 5216 sayılı Kanun kapsamındaki 30 büyükşehir (sabit referans).
+  buyuksehir_iller:
+    [Adana, Ankara, Antalya, Aydın, Balıkesir, Bursa, Denizli, Diyarbakır,
+     Erzurum, Eskişehir, Gaziantep, Hatay, İstanbul, İzmir, Kahramanmaraş,
+     Kayseri, Kocaeli, Konya, Malatya, Manisa, Mardin, Mersin, Muğla, Ordu,
+     Sakarya, Samsun, Şanlıurfa, Tekirdağ, Trabzon, Van]
+
+  # Kanunla deterministik türetme kuralları (kod içinde uygulanır, test edilir).
+  derivation_rules:
+    - "buyuksehir_il ise il_ozel_idaresi = false"
+    - "buyuksehir_il degilse il_ozel_idaresi = true"
+    - "buyuksehir_il ise tum ilcelerde kaymakamlik = true"
+    - "buyuksehir_il ise belde_belediyesi = false"
+    - "buyuksehir_il degilse merkez ilcede kaymakamlik = false (valilik yonetir)"
+    - "buyuksehir_il degilse diger ilcelerde kaymakamlik = true"
+    - "belediye turu: bsb ilinde bsb + buyuksehir_ilce; digerlerinde ilce"
+
+
+# ── 2. Mevzuat kaynakları (mevzuat.gov.tr) ───────────────────────────────────
+# URL kalıbı: /MevzuatMetin/{MevzuatTur}.{Tertip}.{MevzuatNo}.{pdf|htm}
+#   MevzuatTur: 1 = Kanun, 19 = Cumhurbaşkanlığı Kararnamesi
+# Keşif: 5442 => 3. Tertip (1.3.5442). 5393/5216/5302 => 5. Tertip.
+mevzuat:
+  - key: kanun-5442
+    name: İl İdaresi Kanunu
+    mevzuat_no: 5442
+    mevzuat_tur: 1
+    tertip: 3
+    pdf: https://www.mevzuat.gov.tr/MevzuatMetin/1.3.5442.pdf
+    html: https://www.mevzuat.gov.tr/mevzuatmetin/1.3.5442.htm
+    primary_format: pdf
+    scope: full
+    expected:
+      approx_pages: 22
+      notes: 1949 tarihli; mülki idare hiyerarşisinin temel kanunu.
+
+  - key: kanun-5393
+    name: Belediye Kanunu
+    mevzuat_no: 5393
+    mevzuat_tur: 1
+    tertip: 5
+    pdf: https://www.mevzuat.gov.tr/MevzuatMetin/1.5.5393.pdf
+    html: https://www.mevzuat.gov.tr/mevzuatmetin/1.5.5393.htm
+    primary_format: pdf
+    scope: full
+    expected:
+      approx_pages: 20
+      notes: Belediye tüzel kişiliği, organlar, mahalle ve hemşehri hukuku.
+
+  - key: kanun-5216
+    name: Büyükşehir Belediyesi Kanunu
+    mevzuat_no: 5216
+    mevzuat_tur: 1
+    tertip: 5
+    pdf: https://www.mevzuat.gov.tr/MevzuatMetin/1.5.5216.pdf
+    html: https://www.mevzuat.gov.tr/mevzuatmetin/1.5.5216.htm
+    primary_format: pdf
+    scope: full
+    expected:
+      approx_pages: 18
+      notes: Büyükşehir/büyükşehir ilçe belediyesi ayrımı ve yetki paylaşımı.
+
+  - key: kanun-5302
+    name: İl Özel İdaresi Kanunu
+    mevzuat_no: 5302
+    mevzuat_tur: 1
+    tertip: 5
+    pdf: https://www.mevzuat.gov.tr/MevzuatMetin/1.5.5302.pdf
+    html: https://www.mevzuat.gov.tr/mevzuatmetin/1.5.5302.htm
+    primary_format: pdf
+    scope: full
+    expected:
+      approx_pages: 14
+      notes: İl özel idaresi tüzel kişiliği; büyükşehirlerde uygulanmaz.
+
+  - key: cbk-1
+    name: 1 No'lu Cumhurbaşkanlığı Kararnamesi
+    mevzuat_no: 1
+    mevzuat_tur: 19
+    tertip: 5
+    pdf: https://www.mevzuat.gov.tr/MevzuatMetin/19.5.1.pdf
+    html: https://www.mevzuat.gov.tr/mevzuatmetin/19.5.1.htm
+    primary_format: pdf
+    # CBK çok uzundur; yalnızca iki GM bölümü dilimlenecek.
+    scope: sections
+    section_selector:
+      - section_key: iller-idaresi-gm
+        kurum: İçişleri Bakanlığı / İller İdaresi Genel Müdürlüğü
+        match_terms: ["İller İdaresi Genel Müdürlüğü"]
+        # Tam kapsam: hizmet birimleri (256) + görev/yetki ve alt bentler (257).
+        # Keşif (2026-12-05): tüm metin taramasında başka atıf yok.
+        madde_range: "256-257"
+        primary_madde: 257
+        related_maddeler: [256]
+        discovered_page: 138
+        probe_required: false
+      - section_key: yerel-yonetimler-gm
+        kurum: Çevre, Şehircilik ve İklim Değişikliği Bakanlığı / Yerel Yönetimler Genel Müdürlüğü
+        match_terms: ["Yerel Yönetimler Genel Müdürlüğü"]
+        # Tam kapsam: hizmet birimleri (99) + görev/yetki ve alt bentler (100).
+        madde_range: "99-100"
+        primary_madde: 100
+        related_maddeler: [99]
+        discovered_page: 54
+        probe_required: false
+
+# ── 3. Doğrulama eşikleri (sabit) ────────────────────────────────────────────
+# Bu sayılar kaynak veriden türetilmez; bağımsız referans kabul edilir ve
+# 02_parse / 03_graphify çıktıları bunlara karşı doğrulanır.
+invariants:
+  il: 81
+  ilce: 973
+  buyuksehir_belediyesi: 30
+  il_ozel_idaresi: 51
+  kaymakamlik: 922
+  kaymakamligi_olmayan_il_merkezi: 51
+  # Tutarlılık: 973 - 51 = 922 → kaymakamlığı olmayan merkez ilçeler hesabı
+  relations:
+    - "kaymakamlik == ilce - kaymakamligi_olmayan_il_merkezi"
+    - "buyuksehir_belediyesi == 30"
+    - "il_ozel_idaresi == il - buyuksehir_belediyesi"  # 81 - 30 = 51
+
+# ── 4. ID şablonları (src/utils/hashing.py ile hizalı) ───────────────────────
+id_templates:
+  il: "tr:il:{il_kodu}"
+  ilce: "tr:ilce:{il_kodu}:{ilce_slug}"
+  belediye: "tr:belediye:{tur}:{il_kodu}"          # tur ∈ {bsb, buyuksehir_ilce, ilce, belde}
+  belediye_ilce: "tr:belediye:{tur}:{il_kodu}:{ilce_slug}"
+  il_ozel_idaresi: "tr:ilozelidare:{il_kodu}"
+  kaymakamlik: "tr:kaymakamlik:{il_kodu}:{ilce_slug}"
+  valilik: "tr:valilik:{il_kodu}"
+  mevzuat: "tr:mevzuat:{mevzuat_no}"
+  mevzuat_madde: "tr:mevzuat:{mevzuat_no}:madde:{madde_no}"
+  kurum: "tr:kurum:{slug}"
+
+# ── 5. Çıktı yolları ─────────────────────────────────────────────────────────
+paths:
+  raw: data/raw
+  parsed: data/parsed
+  graph: data/graph
+  qa: data/qa
+  docs: docs
+  logs: logs

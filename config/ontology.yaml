@@ -1,0 +1,238 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# turkiye-mulki-idare-dataset — Bilgi Grafiği Ontolojisi (v0.1.0)
+#
+# Bu dosya `03_graphify.py` için tek doğruluk kaynağıdır: düğüm tipleri,
+# öznitelikler, kenar tipleri, türetme kuralları ve beklenen kardinaliteler.
+# ─────────────────────────────────────────────────────────────────────────────
+
+version: "0.1.0"
+iri_namespace: "https://w3id.org/turkiye-mulki-idare/"
+
+# ── Kapsam ──────────────────────────────────────────────────────────────────
+scope:
+  baslik: "İl ve ilçe düzeyi mülki ve mahalli idareler"
+  aciklama: >-
+    v0.1.0 kapsamı, TBB kaynağındaki 1003 belediyeyi (30 büyükşehir, 51 il,
+    519 büyükşehir ilçe, 403 ilçe belediyesi), 973 ilçeyi, 922 kaymakamlığı,
+    81 valiliği, 51 il özel idaresini ve 5 mevzuatı kapsar.
+  kapsam_disi:
+    - "Belde belediyeleri (v0.1.0'da zorunlu değildir; TBB il/ilçe listesinde yer almaz)"
+    - "Köy ve mahalle düzeyi idari birimler"
+    - "Büyükşehir ilçe belediyeleri dışındaki alt kademe belediyeler"
+  belde_notu: >-
+    TBB verisi il ve ilçe düzeyindeki 1003 belediyeyi eksiksiz verir. Belde
+    belediyeleri bu sürümde kapsam dışıdır; ileride ayrı bir kaynakla
+    (YYGM/TBB belde listeleri) eklenebilir.
+
+# ── Düğüm tipleri ───────────────────────────────────────────────────────────
+node_types:
+  ulke:
+    beklenen: 1
+    id_sablonu: "tr:ulke:tr"
+    oznitelikler:
+      ad: "Türkiye"
+      iso_kodu: "TR"
+    aciklama: "Kök düğüm; tüm illerin sahibi."
+
+  il:
+    beklenen: 81
+    id_sablonu: "tr:il:{plaka_kodu}"
+    oznitelikler:
+      plaka_kodu: "2 haneli, sıfır dolgulu (01..81)"
+      ad: "İl adı"
+      slug: "ASCII slug"
+      is_buyuksehir: "bool — 5216 kapsamındaki 30 il"
+      bolge: "İstatistiki bölge (varsa); v0.1.0'da null"
+    aciklama: "Mülki idare il düzeyi."
+
+  ilce:
+    beklenen: 973
+    id_sablonu: "tr:ilce:{plaka_kodu}:{slug}"
+    oznitelikler:
+      ad: "İlçe adı"
+      il_id: "Bağlı olduğu il düğümü"
+      is_merkez_ilce: "bool — il adıyla aynı adı taşıyan merkez ilçe"
+      is_buyuksehir_ilcesi: "bool — büyükşehir ili ilçesi"
+      has_kaymakamlik: "bool — kaymakamlık var mı"
+    aciklama: "Mülki idare ilçe düzeyi."
+
+  valilik:
+    beklenen: 81
+    id_sablonu: "tr:valilik:{plaka_kodu}"
+    oznitelikler:
+      ad: "{İl} Valiliği"
+      il_id: "Bağlı olduğu il düğümü"
+    aciklama: "5442 sayılı Kanun kapsamında il düzeyi mülki amirliği."
+
+  kaymakamlik:
+    beklenen: 922
+    id_sablonu: "tr:kaymakamlik:{plaka_kodu}:{slug}"
+    oznitelikler:
+      ad: "{İlçe} Kaymakamlığı"
+      il_id: "Bağlı olduğu il"
+      ilce_id: "Bağlı olduğu ilçe"
+      valilik_id: "Hiyerarşik üst valilik"
+    aciklama: "5442 sayılı Kanun kapsamında ilçe düzeyi mülki amirliği."
+
+  belediye:
+    beklenen: 1003
+    id_sablonu: "tr:belediye:{tur}:{plaka_kodu}[:{slug}]  # parsed katmanındaki kanonik ID korunur"
+    oznitelikler:
+      ad: "Belediye resmî adı"
+      belediye_turu: "4 sınıflı taksonomi (aşağıya bakınız)"
+      il_id: "Bağlı olduğu il"
+      ilce_id: "İlçe belediyelerinde bağlı ilçe; il/bsb belediyelerinde null"
+      website: "Resmî web adresi (TBB)"
+      kaynak_tur: "Parsed katmandaki 3 sınıflı ham tür (bsb/buyuksehir_ilce/ilce)"
+    belediye_turu_taksonomisi:
+      buyuksehir_belediyesi:
+        beklenen: 30
+        kural: "parsed tur == bsb"
+        dayanak: 5216
+      il_belediyesi:
+        beklenen: 51
+        kural: "parsed tur == ilce AND ilçe.merkez == true AND il büyükşehir değil"
+        dayanak: 5393
+      buyuksehir_ilce_belediyesi:
+        beklenen: 519
+        kural: "parsed tur == buyuksehir_ilce"
+        dayanak: [5216, 5393]
+      ilce_belediyesi:
+        beklenen: 403
+        kural: "parsed tur == ilce AND (ilçe.merkez == false OR il büyükşehir)"
+        dayanak: 5393
+    aciklama: >-
+      Büyükşehir belediyeleri 5216, diğer belediyeler 5393 sayılı Kanun
+      kapsamındadır. 519 + 403 = 922 ilçe düzeyi belediye.
+
+  il_ozel_idaresi:
+    beklenen: 51
+    id_sablonu: "tr:ilozelidare:{plaka_kodu}"
+    oznitelikler:
+      ad: "{İl} İl Özel İdaresi"
+      il_id: "Bağlı olduğu il"
+    kural: "Yalnızca büyükşehir olmayan 51 ilde bulunur."
+    dayanak: 5302
+    aciklama: "5302 sayılı Kanun kapsamında il özel idaresi tüzel kişiliği."
+
+  mevzuat:
+    beklenen: 5
+    id_sablonu: "tr:mevzuat:{mevzuat_no}"
+    oznitelikler:
+      ad: "Kanun/Kararname adı"
+      mevzuat_no: "Kanun numarası"
+      tur: "kanun | cumhurbaskanligi_kararnamesi"
+      tertip: "Tertip numarası"
+      kapsam: "full | sections"
+      kaynak_url: "PDF URL"
+    aciklama: "5442, 5393, 5216, 5302 ve 1 No'lu CBK."
+
+  madde:
+    beklenen: 266
+    id_sablonu: "tr:mevzuat:{mevzuat_no}:madde:{madde_no}"
+    oznitelikler:
+      mevzuat_id: "Bağlı mevzuat düğümü"
+      mevzuat_no: "Kanun numarası"
+      madde_no: "Madde numarası (258/A gibi alt maddeler dahil)"
+      sayfa: "PDF sayfa numarası"
+      metin: "Madde tam metni"
+      fikra_sayisi: "Fıkra sayısı"
+      bent_sayisi: "Toplam bent sayısı"
+      bent: "Yapılandırılmış bent listesi [{fikra, harf, metin}] — ayrı düğüm DEĞİL"
+      icerik_hash: "Metnin kararlı SHA-256 kısaltması"
+    aciklama: >-
+      Bentler grafı şişirmemek için ayrı düğüm yapılmaz; madde düğümünün
+      `bent` alanında yapılandırılmış liste olarak saklanır. Toplam 266 madde
+      = 70 (5442) + 87 (5393) + 32 (5216) + 73 (5302) + 4 (CBK).
+
+# ── Kenar tipleri ───────────────────────────────────────────────────────────
+edge_types:
+  ICERIR:
+    yon: "kaynak -> hedef"
+    semantik: "İdari/idari-metinsel içerme"
+    kurallar:
+      - "ulke -> il (81)"
+      - "il -> ilce (973)"
+      - "mevzuat -> madde (266)"
+    beklenen: 1320
+
+  YONETIR:
+    yon: "kaynak -> hedef"
+    semantik: "Mülki idare yönetim yetkisi"
+    kurallar:
+      - "valilik -> il (81)"
+      - "valilik -> ilce (yalnızca kaymakamlığı olmayan 51 merkez ilçe)"
+      - "kaymakamlik -> ilce (922)"
+    beklenen: 1054
+
+  HIYERARSIK_BAGLI:
+    yon: "kaynak -> hedef"
+    semantik: "5442 sayılı Kanun taşra hiyerarşisi"
+    kurallar:
+      - "kaymakamlik -> valilik (922)"
+    beklenen: 922
+
+  BELEDIYESI:
+    yon: "kaynak -> hedef"
+    semantik: "Belediyenin bağlı olduğu mülki birim"
+    kurallar:
+      - "buyuksehir_belediyesi -> il (30)"
+      - "il_belediyesi -> il (51)"
+      - "buyuksehir_ilce_belediyesi -> ilce (519)"
+      - "ilce_belediyesi -> ilce (403)"
+    beklenen: 1003
+
+  BAGLI_BSB:
+    yon: "kaynak -> hedef"
+    semantik: "5216 kapsamında büyükşehir ilçe belediyesinin büyükşehir belediyesine bağlılığı (koordinasyon/imar/bütçe)"
+    kurallar:
+      - "buyuksehir_ilce_belediyesi -> aynı ilin buyuksehir_belediyesi (519)"
+    beklenen: 519
+
+  IL_OZEL_IDARESI_VAR:
+    yon: "kaynak -> hedef"
+    semantik: "İlde il özel idaresi tüzel kişiliğinin varlığı"
+    kurallar:
+      - "il_ozel_idaresi -> il (51)"
+    beklenen: 51
+
+  DAYANAK:
+    yon: "kaynak -> hedef"
+    semantik: "Statü/kurumun hukuki dayanağı"
+    kurallar:
+      - "buyuksehir_belediyesi -> mevzuat:5216 (30)"
+      - "buyuksehir_ilce_belediyesi -> mevzuat:5216 (519)"
+      - "buyuksehir_ilce_belediyesi -> mevzuat:5393 (519)"
+      - "il_belediyesi -> mevzuat:5393 (51)"
+      - "ilce_belediyesi -> mevzuat:5393 (403)"
+      - "il_ozel_idaresi -> mevzuat:5302 (51)"
+      - "valilik -> mevzuat:5442 (81)"
+      - "valilik -> mevzuat:1 (81) — CBK md. 255 bakanlık taşra teşkilatı"
+      - "kaymakamlik -> mevzuat:5442 (922)"
+    beklenen: 2657
+
+  ATIF_YAPAR:
+    yon: "kaynak -> hedef"
+    semantik: "Madde metnindeki atıf"
+    kurallar:
+      - "madde -> mevzuat: izlenen 5 mevzuata açık atıf (örn. '5393 sayılı Kanun')"
+      - "madde -> madde: aynı kanun içi ('bu Kanunun 9 uncu maddesi') veya çapraz kanun+madde atfı"
+    kisitlar:
+      - "Yalnızca graf içinde mevcut hedeflere kenar üretilir (yetim kenar yok)."
+      - "Kaynağın kendi mevzuatına yapılan kanun düzeyi atıf, aynı-kanun madde kuralına bırakılır."
+      - "İzlenmeyen kanunlara (örn. 657, 3194) atıf kenara dönüştürülmez; istatistikte raporlanır."
+    regexler:
+      kanun: '(?P<no>\d{1,4})\s*sayılı\s+(?:Kanun|Kanunu|Kanunun|Cumhurbaşkanlığı\s+Kararnamesi|CBK)'
+      ayni_kanun_madde: '(?:bu|aynı|işbu|mezkûr|mezkur)\s+Kanun(?:un|u)?\s+(?P<madde>\d{1,3})\s*(?:inci|nci|uncu|üncü)?\s*maddes'
+      capraz_kanun_madde: '(?P<no>\d{3,4})\s*sayılı\s+Kanun(?:un|u)?\s+(?P<madde>\d{1,3})\s*(?:inci|nci|uncu|üncü)?\s*maddes'
+
+# ── Genel kısıtlar ──────────────────────────────────────────────────────────
+constraints:
+  - "Her kenarın source ve target düğümü nodes içinde bulunmalı (yetim kenar = 0)."
+  - "Düğüm kimlikleri tekil olmalı."
+  - "Graf zayıf bağlı olmalı: tek ana bileşen, kopuk ada düğüm = 0."
+  - "Her ilçe tam olarak bir yöneticiye bağlı olmalı (valilik veya kaymakamlık)."
+  - "Her belediye tam olarak bir BELEDIYESI kenarına sahip olmalı."
+  - "buyuksehir_ilce_belediyesi (519) + ilce_belediyesi (403) = 922."
+  - "Çıktılar deterministik olmalı: iki çalıştırmada SHA-256 birebir aynı."
+  - "Çıktılara zaman damgası yazılmaz (determinizm)."

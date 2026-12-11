@@ -1,0 +1,23 @@
+# Tüm metin dosyaları depoda LF ile saklanır.
+# Veri dosyalarının bayt düzeyinde sabit kalması (SHA-256 determinizmi) için kritik.
+* text=auto eol=lf
+
+# Veri seti: ikili olarak ele alınmaz, ama satır sonu dönüşümü uygulanmaz.
+*.jsonl    text eol=lf
+*.json     text eol=lf
+*.yaml     text eol=lf
+*.yml      text eol=lf
+*.md       text eol=lf
+*.py       text eol=lf
+*.toml     text eol=lf
+Makefile   text eol=lf
+
+# GrafikML ve lisans dosyaları
+*.graphml  text eol=lf
+LICENSE    text eol=lf
+LICENSE-DATA text eol=lf
+
+# İkili dosyalar
+*.pdf      binary
+*.png      binary
+*.jpg      binary

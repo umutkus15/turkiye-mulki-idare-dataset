@@ -1,0 +1,48 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# turkiye-mulki-idare-dataset — sürüm kontrolü kuralları
+#
+# İlke: yayınlanan veri seti (data/graph, data/qa) İZLENİR; yeniden
+# üretilebilir ham/ara dosyalar ve önbellekler İZLENMEZ.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Python / araç zinciri önbellekleri ──
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ── Geçici / keşif çıktıları ──
+data/raw/_probe/
+logs/
+*.log
+
+# ── Ham indirmeler (yeniden üretilebilir; SHA-256 manifest izlenir) ──
+data/raw/*
+!data/raw/.gitkeep
+!data/raw/manifest.json
+
+# ── Ara ayrıştırma çıktıları (02_parse ile yeniden üretilir) ──
+data/parsed/
+
+# ── Yayınlanan veri seti ──
+# data/graph/ ve data/qa/ BİLİNÇLİ olarak izlenir:
+#   data/graph/  nodes.jsonl, edges.jsonl, graph.graphml, graph_stats.json
+#   data/qa/     qa.jsonl, master_qa.jsonl, train/validation/test.jsonl,
+#                qa_stats.json, qa_generation_stats.json, README.md
+# Bunları dışlayan kural eklemeyin; Hugging Face yüklemesi bu dosyalara bağlıdır.
+
+# ── OS / editör ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

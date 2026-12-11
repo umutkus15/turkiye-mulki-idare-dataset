@@ -1,0 +1,68 @@
+{
+  "version": "0.1.0",
+  "scope": {
+    "baslik": "İl ve ilçe düzeyi mülki ve mahalli idareler",
+    "aciklama": "v0.1.0 kapsamı, TBB kaynağındaki 1003 belediyeyi (30 büyükşehir, 51 il, 519 büyükşehir ilçe, 403 ilçe belediyesi), 973 ilçeyi, 922 kaymakamlığı, 81 valiliği, 51 il özel idaresini ve 5 mevzuatı kapsar.",
+    "kapsam_disi": [
+      "Belde belediyeleri (v0.1.0'da zorunlu değildir; TBB il/ilçe listesinde yer almaz)",
+      "Köy ve mahalle düzeyi idari birimler",
+      "Büyükşehir ilçe belediyeleri dışındaki alt kademe belediyeler"
+    ],
+    "belde_notu": "TBB verisi il ve ilçe düzeyindeki 1003 belediyeyi eksiksiz verir. Belde belediyeleri bu sürümde kapsam dışıdır; ileride ayrı bir kaynakla (YYGM/TBB belde listeleri) eklenebilir."
+  },
+  "node_count": 3383,
+  "edge_count": 7542,
+  "nodes_by_type": {
+    "belediye": 1003,
+    "il": 81,
+    "il_ozel_idaresi": 51,
+    "ilce": 973,
+    "kaymakamlik": 922,
+    "madde": 266,
+    "mevzuat": 5,
+    "ulke": 1,
+    "valilik": 81
+  },
+  "edges_by_type": {
+    "ATIF_YAPAR": 16,
+    "BAGLI_BSB": 519,
+    "BELEDIYESI": 1003,
+    "DAYANAK": 2657,
+    "HIYERARSIK_BAGLI": 922,
+    "ICERIR": 1320,
+    "IL_OZEL_IDARESI_VAR": 51,
+    "YONETIR": 1054
+  },
+  "belediye_by_turu": {
+    "buyuksehir_belediyesi": 30,
+    "buyuksehir_ilce_belediyesi": 519,
+    "il_belediyesi": 51,
+    "ilce_belediyesi": 403
+  },
+  "belediye_turu_beklenen": {
+    "buyuksehir_belediyesi": 30,
+    "buyuksehir_ilce_belediyesi": 519,
+    "il_belediyesi": 51,
+    "ilce_belediyesi": 403
+  },
+  "atif": {
+    "izlenmeyen_atif": 16,
+    "kenar": 16,
+    "madde_madde": 15,
+    "madde_mevzuat": 1
+  },
+  "connectivity": {
+    "weak_components": 1,
+    "largest_component": 3383,
+    "isolated_nodes": 0
+  },
+  "invariants": {
+    "belediye": 1003,
+    "buyuksehir_ilce_belediyesi + ilce_belediyesi": 922,
+    "edges_total": 7542,
+    "il": 81,
+    "ilce": 973,
+    "madde": 266,
+    "nodes_total": 3383
+  }
+}

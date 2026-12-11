@@ -1,0 +1,71 @@
+Creative Commons Atıf 4.0 Uluslararası
+(CC BY 4.0)
+
+Bu veri setinin derlemesi, yapılandırılmış mülki idare kayıtları, bilgi
+grafiği çıktıları ve soru-cevap metinleri aşağıdaki lisansla sunulmaktadır:
+
+    https://creativecommons.org/licenses/by/4.0/legalcode.tr
+
+================================================================================
+BASİT ÖZET (bağlayıcı hukuki metin değildir; tam metin yukarıdaki bağlantıdadır)
+================================================================================
+
+Bu eseri aşağıdaki koşullara uymak kaydıyla özgürce:
+
+  * PAYLAŞABİLİRSİNİZ  — eseri her ortamda ve formatta kopyalayıp dağıtabilirsiniz
+  * UYARLAYABİLİRSİNİZ — eseri yeniden düzenleyebilir, dönüştürebilir ve üzerine
+                         inşa edebilirsiniz
+
+Aşağıdaki koşulda:
+
+  * ATIF — Uygun atıfı yapmalı, lisansa bağlantı vermeli ve değişiklik yapılıp
+    yapılmadığını belirtmelisiniz. Bunu makul bir biçimde yapabilirsiniz, ancak
+    lisans verenin sizi veya kullanımınızı onayladığını ima eden bir biçimde değil.
+
+Kısıtlama yoktur: Lisansın koşullarına uyduğunuz sürece, lisans veren bu
+hakları geri alamaz.
+
+================================================================================
+KAPSAM
+================================================================================
+
+Bu lisans aşağıdaki çıktılara uygulanır:
+
+  * data/graph/    — nodes.jsonl, edges.jsonl, graph.graphml, graph_stats.json
+  * data/qa/       — qa.jsonl, master_qa.jsonl, train.jsonl, validation.jsonl,
+                     test.jsonl, qa_stats.json, qa_generation_stats.json
+  * data/parsed/   — yapılandırılmış mülki idare ve mevzuat kayıtları
+  * README.md, LICENSE-DATA
+
+KAPSAM DIŞI:
+
+  * Kaynak mevzuat metinleri (5442, 5393, 5216, 5302 sayılı Kanunlar ve
+    1 No'lu Cumhurbaşkanlığı Kararnamesi) ilgili kamu kurumlarına aittir ve
+    5846 sayılı Kanun kapsamında resmî metin olarak kullanılmıştır. Bu metinler
+    CC BY 4.0 kapsamında yeniden lisanslanmamaktadır.
+  * Kaynak kodlar (src/, scripts/, tests/) Apache-2.0 ile lisanslıdır;
+    bkz. LICENSE.
+
+================================================================================
+ÖNERİLEN ATIF
+================================================================================
+
+  Türkiye Mülki İdare Veri Seti (2026). Grafik tabanlı deterministik
+  soru-cevap veri seti, v0.1.0.
+  https://github.com/turkiye-mulki-idare-dataset
+
+  BibTeX:
+  @dataset{turkiye_mulki_idare_2026,
+    title = {Türkiye Mülki İdare Veri Seti},
+    year  = {2026},
+    note  = {Grafik tabanlı deterministik QA; 6574 kayıt},
+    url   = {https://github.com/turkiye-mulki-idare-dataset}
+  }
+
+================================================================================
+GARANTİ REDDİ
+================================================================================
+
+Eser "olduğu gibi" sunulmaktadır. Lisans veren, eserle ilgili olarak açık veya
+zımni hiçbir garanti vermez; eserin kullanımından doğabilecek sonuçlardan
+sorumlu tutulamaz. Veri seti hukuki görüş niteliğinde değildir.

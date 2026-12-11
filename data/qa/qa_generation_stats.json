@@ -1,0 +1,42 @@
+{
+  "stage": "04_graph_to_qa",
+  "total": 6574,
+  "by_category": {
+    "hop_1_factual": 4196,
+    "hop_2_comparative_status": 35,
+    "hop_2_legislation": 728,
+    "hop_3_multihop_synthesis": 1532,
+    "negative_premise_control": 83
+  },
+  "by_hop_count": {
+    "1": 4196,
+    "2": 846,
+    "3": 1532
+  },
+  "negative_premise": 83,
+  "duplicates_removed": {
+    "duplicate_id": 0,
+    "duplicate_question": 0
+  },
+  "source_graph": {
+    "nodes": 3383,
+    "edges": 7542,
+    "nodes_referenced": 3383,
+    "node_coverage_ratio": 1.0
+  },
+  "legal_citations": {
+    "distinct_laws": [
+      1,
+      5216,
+      5302,
+      5393,
+      5442
+    ],
+    "records_with_citation": 6574
+  },
+  "lengths": {
+    "question_avg": 62.2,
+    "answer_avg": 165.3,
+    "answer_max": 14961
+  }
+}
