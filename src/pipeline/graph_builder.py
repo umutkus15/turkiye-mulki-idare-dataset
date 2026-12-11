@@ -568,7 +568,10 @@ def write_graphml(
 
     out = resolve_path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    ET.ElementTree(root).write(out, encoding="utf-8", xml_declaration=True)
+    # Platformdan bağımsız LF: ET.tostring bayt üretir; CRLF varsa normalize edilir.
+    payload = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+    payload = payload.replace(b"\r\n", b"\n")
+    out.write_bytes(payload)
     return out
 
 

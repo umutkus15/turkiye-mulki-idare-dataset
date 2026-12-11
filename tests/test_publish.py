@@ -153,6 +153,15 @@ class TestGitignore:
             assert path.exists(), rel
             assert path.stat().st_size > 0, rel
 
+    def test_published_files_are_lf_only(self) -> None:
+        """Yayınlanan dosyalar platformdan bağımsız LF olmalı (SHA-256 determinizmi)."""
+        crlf_files = []
+        for rel in PUBLISHED + ("data/qa/qa.jsonl", "data/qa/qa_generation_stats.json"):
+            data = (ROOT / rel).read_bytes()
+            if b"\r\n" in data:
+                crlf_files.append(rel)
+        assert crlf_files == [], f"CRLF içeren dosyalar: {crlf_files}"
+
     @pytest.mark.skipif(
         subprocess.run(
             ["git", "rev-parse", "--git-dir"],
